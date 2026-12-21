@@ -374,16 +374,22 @@ function package_args(target, graph, package, backend)
     local args = {}
     local outdir = package and package.output_dir or graph.output_dir
     local dirs = {}
-    for _, dir in ipairs(graph.search_dirs or {}) do
-        table.insert(dirs, dir)
-    end
-    for _, provider in pairs(graph.providers or {}) do
-        if provider.output_dir then
-            table.insert(dirs, provider.output_dir)
+    local output_dir = path.normalize(path.absolute(outdir))
+    local function add_search_dir(dir)
+        if dir then
+            dir = path.normalize(path.absolute(dir))
+            -- BSC already prepends -bdir to -p, even for an empty directory.
+            if dir ~= output_dir then table.insert(dirs, dir) end
         end
     end
+    for _, dir in ipairs(graph.search_dirs or {}) do
+        add_search_dir(dir)
+    end
+    for _, provider in pairs(graph.providers or {}) do
+        add_search_dir(provider.output_dir)
+    end
     for _, dir in ipairs(builtin_dirs()) do
-        table.insert(dirs, dir)
+        add_search_dir(dir)
     end
     table.insert(args, "-bdir")
     table.insert(args, outdir)

@@ -84,6 +84,19 @@ that a cold Bluesim dependency closure never produces neutral provider `.bo`.
 Real compiler builds in the main runner default to `-j2`; synthetic concurrency
 probes explicitly retain their higher job counts.
 
+For BSC search-path warnings and cold/warm package directory lifecycle:
+
+```sh
+xmake lua tests/search_paths.lua
+```
+
+This uses verbose real-BSC builds to reject S0073/S0091 for cold, forced, and
+unchanged Verilog/Bluesim/library builds with sibling packages and transitive
+providers. It also checks normalized `-bdir` exclusion, stable argv regardless
+of directory existence, builddir switches, source invalidation, and simulation
+behavior. Output directories are prepared before jobs run and kept present
+while their owning package rebuilds; user-supplied missing paths are not hidden.
+
 For serial, real-SystemC model isolation checks:
 
 ```sh

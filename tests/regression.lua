@@ -1886,6 +1886,9 @@ function main(filter)
         {"consumer-selected package flavors", function()
             import("package_demand", {rootdir = path.join(root, "tests")}).main()
         end},
+        {"cold/warm BSC search paths", function()
+            import("search_paths", {rootdir = path.join(root, "tests")}).main()
+        end},
         {"declaration-relative path APIs", function() test_path_relative(root, workroot, run) end},
         {"incremental graph/cache", function() test_incremental(root, workroot, run) end},
         {"generated BSV", function() test_generated(root, workroot, run) end},

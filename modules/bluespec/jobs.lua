@@ -296,6 +296,9 @@ local function schedule_packages(target, jobgraph, graph)
     for _, name in ipairs(names) do
         local package = graph.packages[name]
         if package.source then
+            -- Every package directory is visible in the flavor's -p, including
+            -- siblings that compile later. Prepare them before any jobs run.
+            os.mkdir(package.output_dir or graph.output_dir)
             local job = package_job(target, name, graph.flavor)
             jobs[name] = job
             if not jobgraph:has(job) then
@@ -323,7 +326,9 @@ local function schedule_packages(target, jobgraph, graph)
                         if opt and opt.progress then
                             progress.show(opt.progress, "compiling Bluespec package %s", name)
                         end
-                        if graph.flavor then os.rm(package.output_dir) end
+                        -- Keep the search directory continuously present while
+                        -- other BSC processes use it; only this job owns its contents.
+                        if graph.flavor then os.rm(path.join(package.output_dir, "*")) end
                         os.mkdir(package.output_dir or graph.output_dir)
                         if graph.flavor then
                             os.mkdir(package.info_dir)
